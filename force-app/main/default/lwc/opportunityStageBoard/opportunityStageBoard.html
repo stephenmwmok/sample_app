@@ -1,0 +1,39 @@
+<template>
+    <lightning-card title="Opportunity Stage Board" icon-name="standard:opportunity">
+        <div class="slds-p-around_medium board-wrapper">
+            <div class="slds-grid slds-wrap slds-gutters_small">
+                <template for:each={columns} for:item="column">
+                    <div key={column.stageName} class="slds-col slds-size_1-of-1 slds-large-size_1-of-5 board-column">
+                        <section
+                            class="slds-box slds-theme_default drop-zone"
+                            data-stage={column.stageName}
+                            ondragover={handleDragOver}
+                            ondragleave={handleDragLeave}
+                            ondrop={handleDrop}
+                        >
+                            <h3 class="slds-text-title_caps slds-m-bottom_small">{column.stageName}</h3>
+
+                            <template if:true={column.hasOpportunities}>
+                                <template for:each={column.opportunities} for:item="opportunity">
+                                    <article
+                                        key={opportunity.id}
+                                        class="slds-box slds-theme_shade slds-m-bottom_x-small board-card"
+                                        draggable="true"
+                                        data-id={opportunity.id}
+                                        ondragstart={handleDragStart}
+                                        ondragend={handleDragEnd}
+                                    >
+                                        <p class="slds-text-body_regular slds-truncate" title={opportunity.name}>
+                                            {opportunity.name}
+                                        </p>
+                                        <p class="slds-text-title_bold slds-m-top_xx-small">{opportunity.amountDisplay}</p>
+                                    </article>
+                                </template>
+                            </template>
+                        </section>
+                    </div>
+                </template>
+            </div>
+        </div>
+    </lightning-card>
+</template>

@@ -1,0 +1,28 @@
+.board-wrapper {
+    overflow-x: auto;
+}
+
+.board-column {
+    min-width: 220px;
+}
+
+.drop-zone {
+    min-height: 280px;
+    border: 1px solid #c9c9c9;
+    background-color: #ffffff;
+    transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.drop-zone-active {
+    border-color: #0176d3;
+    background-color: #f3f9ff;
+}
+
+.board-card {
+    cursor: grab;
+    border: 1px solid #dddbda;
+}
+
+.board-card:active {
+    cursor: grabbing;
+}
