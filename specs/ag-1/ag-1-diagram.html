@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AG-1 — Opportunity Stage Board Architecture</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600;700&family=Fragment+Mono&display=swap" rel="stylesheet">
+<style>
+/* ============ THEME ============ */
+:root {
+  --font-body: 'Bricolage Grotesque', system-ui, sans-serif;
+  --font-mono: 'Fragment Mono', 'SF Mono', Consolas, monospace;
+
+  --bg: #f0f5ff;
+  --surface: #ffffff;
+  --surface2: #e8effe;
+  --border: rgba(0, 47, 175, 0.14);
+  --border-bright: rgba(0, 47, 175, 0.28);
+  --text: #001a5e;
+  --text-dim: #3554a6;
+
+  --lwc:       #0c62fb;
+  --lwc-dim:   rgba(12, 98, 251, 0.12);
+  --page:      #7c3aed;
+  --page-dim:  rgba(124, 58, 237, 0.12);
+  --data:      #0891b2;
+  --data-dim:  rgba(8, 145, 178, 0.12);
+  --event:     #059669;
+  --event-dim: rgba(5, 150, 105, 0.12);
+  --deploy:    #d97706;
+  --deploy-dim:rgba(217, 119, 6, 0.12);
+
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.04);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #000f3f;
+    --surface: #00195a;
+    --surface2: #002270;
+    --border: rgba(173, 198, 255, 0.2);
+    --border-bright: rgba(197, 214, 255, 0.36);
+    --text: #edf3ff;
+    --text-dim: #bdd0ff;
+
+    --lwc:       #61a0ff;
+    --lwc-dim:   rgba(97, 160, 255, 0.2);
+    --page:      #a78bfa;
+    --page-dim:  rgba(167, 139, 250, 0.2);
+    --data:      #22d3ee;
+    --data-dim:  rgba(34, 211, 238, 0.2);
+    --event:     #34d399;
+    --event-dim: rgba(52, 211, 153, 0.2);
+    --deploy:    #fbbf24;
+    --deploy-dim:rgba(251, 191, 36, 0.2);
+  }
+}
+
+/* ============ RESET ============ */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background-color: var(--bg);
+  background-image: radial-gradient(circle, var(--border) 1px, transparent 1px);
+  background-size: 24px 24px;
+  color: var(--text);
+  font-family: var(--font-body);
+  padding: 48px 32px 80px;
+  min-height: 100vh;
+  overflow-wrap: break-word;
+}
+
+.container { max-width: 1080px; margin: 0 auto; }
+
+/* ============ ANIMATION ============ */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeScale {
+  from { opacity: 0; transform: scale(0.92); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+.animate {
+  animation: fadeUp 0.45s ease-out both;
+  animation-delay: calc(var(--i, 0) * 0.07s);
+}
+.animate-scale {
+  animation: fadeScale 0.35s ease-out both;
+  animation-delay: calc(var(--i, 0) * 0.07s);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ============ HEADER ============ */
+.header { margin-bottom: 40px; }
+
+.ticket-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--lwc);
+  background: var(--lwc-dim);
+  border: 1px solid rgba(12, 98, 251, 0.25);
+  padding: 3px 10px;
+  border-radius: 4px;
+  margin-bottom: 14px;
+  letter-spacing: 0.5px;
+}
+
+h1 {
+  font-size: 40px;
+  font-weight: 700;
+  letter-spacing: -1.5px;
+  line-height: 1.1;
+  margin-bottom: 10px;
+  text-wrap: balance;
+}
+
+.subtitle {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-dim);
+  margin-bottom: 16px;
+  line-height: 1.6;
+}
+
+.intro {
+  font-size: 15px;
+  color: var(--text-dim);
+  line-height: 1.7;
+  max-width: 720px;
+}
+
+/* ============ MERMAID WRAP ============ */
+.mermaid-wrap {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 40px 24px 32px;
+  overflow: auto;
+  margin-bottom: 32px;
+  box-shadow: var(--shadow-md);
+}
+
+.mermaid-wrap .mermaid {
+  display: flex;
+  justify-content: center;
+  transition: transform 0.15s ease;
+  transform-origin: top center;
+}
+
+.mermaid svg { max-width: 100%; height: auto; }
+
+.zoom-controls {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  gap: 2px;
+  z-index: 10;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 2px;
+  box-shadow: var(--shadow-sm);
+}
+
+.zoom-controls button {
+  width: 28px; height: 28px;
+  border: none;
+  background: transparent;
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  cursor: pointer;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.12s, color 0.12s;
+}
+.zoom-controls button:hover {
+  background: var(--border);
+  color: var(--text);
+}
+
+.mermaid-wrap { scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+.mermaid-wrap::-webkit-scrollbar { width: 5px; height: 5px; }
+.mermaid-wrap::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+.mermaid-wrap.is-zoomed  { cursor: grab; }
+.mermaid-wrap.is-panning { cursor: grabbing; user-select: none; }
+
+/* ============ DIAGRAM LABEL ============ */
+.diagram-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--text-dim);
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.diagram-label::before {
+  content: '';
+  display: block;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--lwc);
+}
+
+/* ============ LEGEND ============ */
+.legend {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 36px;
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-dim);
+}
+.legend-swatch {
+  width: 10px; height: 10px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+/* ============ SECTION HEADER ============ */
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.section-header h2 {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+}
+.section-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* ============ METADATA TABLE ============ */
+.table-wrap {
+  overflow-x: auto;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 32px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+  background: var(--surface);
+  min-width: 520px;
+}
+
+thead th {
+  background: var(--surface2);
+  padding: 10px 14px;
+  text-align: left;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: var(--text-dim);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+}
+
+tbody tr:nth-child(even) { background: color-mix(in srgb, var(--surface2) 40%, transparent 60%); }
+tbody tr:hover { background: var(--lwc-dim); transition: background 0.1s; }
+
+td {
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+  line-height: 1.5;
+}
+tbody tr:last-child td { border-bottom: none; }
+
+td code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  background: var(--lwc-dim);
+  color: var(--lwc);
+  padding: 1px 5px;
+  border-radius: 3px;
+}
+
+.badge {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 3px;
+  letter-spacing: 0.3px;
+}
+.badge--lwc    { background: var(--lwc-dim);    color: var(--lwc); }
+.badge--page   { background: var(--page-dim);   color: var(--page); }
+.badge--data   { background: var(--data-dim);   color: var(--data); }
+.badge--event  { background: var(--event-dim);  color: var(--event); }
+.badge--deploy { background: var(--deploy-dim); color: var(--deploy); }
+
+/* ============ DATA FLOW CARDS ============ */
+.flow-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+  margin-bottom: 36px;
+}
+.flow-grid > * { min-width: 0; }
+
+.flow-step {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px 18px;
+  position: relative;
+  box-shadow: var(--shadow-sm);
+}
+.flow-step__num {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-dim);
+  margin-bottom: 6px;
+}
+.flow-step__title {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 5px;
+}
+.flow-step__desc {
+  font-size: 12.5px;
+  color: var(--text-dim);
+  line-height: 1.55;
+}
+.flow-step--lwc   { border-left: 3px solid var(--lwc); }
+.flow-step--data  { border-left: 3px solid var(--data); }
+.flow-step--event { border-left: 3px solid var(--event); }
+
+/* ============ FOOTER ============ */
+.footer {
+  margin-top: 48px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-dim);
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HEADER -->
+  <header class="header animate" style="--i:0">
+    <div class="ticket-badge">◆ AG-1 &nbsp;·&nbsp; Jira Story &nbsp;·&nbsp; Apr 28 2026</div>
+    <h1>Opportunity Stage Board<br>System Architecture</h1>
+    <p class="subtitle">LWC: opportunityStageBoard &nbsp;·&nbsp; FlexiPage: SDO_Account_Default &nbsp;·&nbsp; API v66.0 &nbsp;·&nbsp; Org: agentscriptdev</p>
+    <p class="intro">
+      A UI-only Lightning Web Component placed in a new <strong>Opportunities</strong> tab on the
+      Account record page. The board renders mock opportunities grouped by stage, supports
+      drag-and-drop stage updates, and fires success toast notifications — with no Apex or server
+      calls in scope for this iteration.
+    </p>
+  </header>
+
+  <!-- ARCHITECTURE DIAGRAM -->
+  <section class="animate" style="--i:1">
+    <div class="diagram-label">System Architecture Diagram</div>
+    <div class="mermaid-wrap" id="arch-wrap">
+      <div class="zoom-controls">
+        <button id="zoom-in"  title="Zoom in">+</button>
+        <button id="zoom-out" title="Zoom out">−</button>
+        <button id="zoom-reset" title="Reset zoom" style="font-size:10px;">⟳</button>
+      </div>
+      <div class="mermaid">
+%%{init: {
+  "theme": "base",
+  "look": "classic",
+  "themeVariables": {
+    "primaryColor": "#dbeafe",
+    "primaryTextColor": "#001a5e",
+    "primaryBorderColor": "#0c62fb",
+    "lineColor": "#3554a6",
+    "secondaryColor": "#ede9fe",
+    "secondaryTextColor": "#001a5e",
+    "secondaryBorderColor": "#7c3aed",
+    "tertiaryColor": "#d1fae5",
+    "tertiaryTextColor": "#001a5e",
+    "tertiaryBorderColor": "#059669",
+    "background": "#ffffff",
+    "mainBkg": "#f0f5ff",
+    "nodeBorder": "#0c62fb",
+    "clusterBkg": "#f8faff",
+    "clusterBorder": "#3554a6",
+    "edgeLabelBackground": "#f0f5ff",
+    "fontSize": "15px",
+    "fontFamily": "Bricolage Grotesque, system-ui, sans-serif"
+  }
+}}%%
+graph TD
+    User(["🧑‍💼 Sales User\nLightning Experience"])
+
+    subgraph SF["Salesforce Platform"]
+      subgraph FlexiPage["SDO_Account_Default (FlexiPage — Account Record Page)"]
+        TAB["🗂 Opportunities Tab\nflexipage:tab · identifier: customTab11"]
+      end
+
+      subgraph LWC["opportunityStageBoard (LightningComponentBundle)"]
+        HTML["📄 HTML Template\nStage columns · Opportunity cards\nDraggable tiles · Drop zones"]
+        JS["⚙️ JS Controller\nMock data · @track state\nDrag handlers · Toast dispatch"]
+        CSS["🎨 CSS Module\nDrop-zone highlight\nCard grab cursor"]
+        META["📋 js-meta.xml\napiVersion 66.0\ntarget: RecordPage / AppPage"]
+      end
+
+      subgraph Data["Data Layer (Mock — no server calls)"]
+        MOCK["📦 MOCK_OPPORTUNITIES\n6 records · 5 stages\nName + Amount fields"]
+        STATE["🔄 @track opportunities\nReactive local array\nUpdated on drop"]
+      end
+
+      subgraph Events["Platform Events / Notifications"]
+        TOAST["🔔 ShowToastEvent\nvariant: success\nFires after each drop"]
+      end
+    end
+
+    subgraph Manifest["Deployment Manifest"]
+      PKG["📦 ag-1-package.xml\nFlexiPage: SDO_Account_Default\nLWC: opportunityStageBoard"]
+    end
+
+    User -->|"Opens Account record"| FlexiPage
+    TAB -->|"renders"| LWC
+    JS -->|"loads"| MOCK
+    MOCK -->|"initialises"| STATE
+    HTML -->|"reads"| STATE
+    HTML -->|"dragstart / dragend\ndragover / drop"| JS
+    JS -->|"mutates"| STATE
+    STATE -->|"reactive re-render"| HTML
+    JS -->|"dispatches on drop"| TOAST
+    TOAST -->|"shown to"| User
+    PKG -.->|"deployed to\nagentscriptdev"| SF
+</div>
+    </div>
+  </section>
+
+  <!-- LEGEND -->
+  <div class="legend animate" style="--i:2">
+    <div class="legend-item">
+      <div class="legend-swatch" style="background:var(--lwc)"></div> LWC Component
+    </div>
+    <div class="legend-item">
+      <div class="legend-swatch" style="background:var(--page)"></div> FlexiPage / UI Platform
+    </div>
+    <div class="legend-item">
+      <div class="legend-swatch" style="background:var(--data)"></div> Data / State
+    </div>
+    <div class="legend-item">
+      <div class="legend-swatch" style="background:var(--event)"></div> Events / Notifications
+    </div>
+    <div class="legend-item">
+      <div class="legend-swatch" style="background:var(--deploy)"></div> Deployment Artefact
+    </div>
+  </div>
+
+  <!-- USER INTERACTION FLOW -->
+  <section class="animate" style="--i:3">
+    <div class="section-header">
+      <div class="section-dot" style="background:var(--data)"></div>
+      <h2>Drag-and-Drop Interaction Flow</h2>
+    </div>
+    <div class="flow-grid">
+      <div class="flow-step flow-step--lwc animate-scale" style="--i:4">
+        <div class="flow-step__num">Step 01</div>
+        <div class="flow-step__title">Page Load</div>
+        <div class="flow-step__desc">Component mounts, <code>MOCK_OPPORTUNITIES</code> initialises the <code>@track</code> state. Computed getter <code>columns</code> groups records by stage into 5 column objects.</div>
+      </div>
+      <div class="flow-step flow-step--lwc animate-scale" style="--i:5">
+        <div class="flow-step__num">Step 02</div>
+        <div class="flow-step__title">Drag Start</div>
+        <div class="flow-step__desc"><code>ondragstart</code> captures the opportunity ID from <code>data-id</code> onto the controller and sets <code>dataTransfer.effectAllowed = 'move'</code>.</div>
+      </div>
+      <div class="flow-step flow-step--data animate-scale" style="--i:6">
+        <div class="flow-step__num">Step 03</div>
+        <div class="flow-step__title">Drag Over Column</div>
+        <div class="flow-step__desc"><code>ondragover</code> calls <code>event.preventDefault()</code> to allow the drop and adds the <code>drop-zone-active</code> CSS class for blue highlight feedback.</div>
+      </div>
+      <div class="flow-step flow-step--data animate-scale" style="--i:7">
+        <div class="flow-step__num">Step 04</div>
+        <div class="flow-step__title">Drop → State Update</div>
+        <div class="flow-step__desc"><code>ondrop</code> reads the target <code>data-stage</code>, maps over <code>@track opportunities</code> and returns a new array with the updated <code>stage</code> on the matched record. Triggers reactive re-render.</div>
+      </div>
+      <div class="flow-step flow-step--event animate-scale" style="--i:8">
+        <div class="flow-step__num">Step 05</div>
+        <div class="flow-step__title">Toast Notification</div>
+        <div class="flow-step__desc">Controller dispatches a <code>ShowToastEvent</code> with <code>variant: 'success'</code> confirming the opportunity name and new stage to the user.</div>
+      </div>
+      <div class="flow-step flow-step--lwc animate-scale" style="--i:9">
+        <div class="flow-step__num">Step 06</div>
+        <div class="flow-step__title">Visual Reset</div>
+        <div class="flow-step__desc"><code>ondragend</code> calls <code>clearDropZoneHighlight()</code> to remove <code>drop-zone-active</code> from all columns regardless of where the drop landed.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- METADATA INVENTORY TABLE -->
+  <section class="animate" style="--i:10">
+    <div class="section-header">
+      <div class="section-dot" style="background:var(--deploy)"></div>
+      <h2>Metadata Inventory</h2>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <colgroup>
+          <col style="width:22%">
+          <col style="width:17%">
+          <col style="width:30%">
+          <col style="width:14%">
+          <col style="width:17%">
+        </colgroup>
+        <thead>
+          <tr>
+            <th>Component</th>
+            <th>Type</th>
+            <th>File Path</th>
+            <th>Category</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>opportunityStageBoard</strong><br><small style="color:var(--text-dim)">Board UI + drag-and-drop</small></td>
+            <td><span class="badge badge--lwc">LWC</span></td>
+            <td><code>force-app/main/default/lwc/opportunityStageBoard/</code></td>
+            <td><span class="badge badge--lwc">UI</span></td>
+            <td><span class="badge badge--event">Deployed ✓</span></td>
+          </tr>
+          <tr>
+            <td><strong>opportunityStageBoard.html</strong><br><small style="color:var(--text-dim)">Template: columns, cards, drag targets</small></td>
+            <td><span class="badge badge--lwc">Template</span></td>
+            <td><code>opportunityStageBoard.html</code></td>
+            <td><span class="badge badge--lwc">UI</span></td>
+            <td><span class="badge badge--event">Deployed ✓</span></td>
+          </tr>
+          <tr>
+            <td><strong>opportunityStageBoard.js</strong><br><small style="color:var(--text-dim)">Controller: mock data, handlers, toast</small></td>
+            <td><span class="badge badge--lwc">Controller</span></td>
+            <td><code>opportunityStageBoard.js</code></td>
+            <td><span class="badge badge--data">Logic</span></td>
+            <td><span class="badge badge--event">Deployed ✓</span></td>
+          </tr>
+          <tr>
+            <td><strong>opportunityStageBoard.css</strong><br><small style="color:var(--text-dim)">Drop zone highlight, card grab cursor</small></td>
+            <td><span class="badge badge--lwc">Styles</span></td>
+            <td><code>opportunityStageBoard.css</code></td>
+            <td><span class="badge badge--lwc">UI</span></td>
+            <td><span class="badge badge--event">Deployed ✓</span></td>
+          </tr>
+          <tr>
+            <td><strong>opportunityStageBoard.js-meta.xml</strong><br><small style="color:var(--text-dim)">API v66.0, exposed, RecordPage target</small></td>
+            <td><span class="badge badge--lwc">Meta</span></td>
+            <td><code>opportunityStageBoard.js-meta.xml</code></td>
+            <td><span class="badge badge--deploy">Config</span></td>
+            <td><span class="badge badge--event">Deployed ✓</span></td>
+          </tr>
+          <tr>
+            <td><strong>SDO_Account_Default</strong><br><small style="color:var(--text-dim)">+Opportunities tab + board component</small></td>
+            <td><span class="badge badge--page">FlexiPage</span></td>
+            <td><code>force-app/main/default/flexipages/SDO_Account_Default.flexipage-meta.xml</code></td>
+            <td><span class="badge badge--page">Page</span></td>
+            <td><span class="badge badge--event">Deployed ✓</span></td>
+          </tr>
+          <tr>
+            <td><strong>ag-1-package.xml</strong><br><small style="color:var(--text-dim)">Scoped deployment manifest</small></td>
+            <td><span class="badge badge--deploy">Manifest</span></td>
+            <td><code>manifest/ag-1-package.xml</code></td>
+            <td><span class="badge badge--deploy">Deploy</span></td>
+            <td><span class="badge badge--event">Deployed ✓</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- STAGE COLUMNS TABLE -->
+  <section class="animate" style="--i:11">
+    <div class="section-header">
+      <div class="section-dot" style="background:var(--data)"></div>
+      <h2>Board Stage Columns</h2>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <colgroup>
+          <col style="width:30%">
+          <col style="width:40%">
+          <col style="width:30%">
+        </colgroup>
+        <thead>
+          <tr>
+            <th>Stage</th>
+            <th>Mock Records (initial)</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Needs Analysis</strong></td>
+            <td>Acme Renewal — $145,000</td>
+            <td>Open stage</td>
+          </tr>
+          <tr>
+            <td><strong>Qualification</strong></td>
+            <td>Global Logistics Expansion — $320,000<br>Northwind Security Upgrade — $98,000</td>
+            <td>Open stage</td>
+          </tr>
+          <tr>
+            <td><strong>Negotiation</strong></td>
+            <td>Universal Media Platform — $410,000</td>
+            <td>Open stage</td>
+          </tr>
+          <tr>
+            <td><strong>Closed Won</strong></td>
+            <td>Pilot Mobility Rollout — $72,000</td>
+            <td>Closed; shown per requirements</td>
+          </tr>
+          <tr>
+            <td><strong>Closed Lost</strong></td>
+            <td>Legacy Migration Discovery — $56,000</td>
+            <td>Closed; shown per requirements</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer animate" style="--i:12">
+    <span>AG-1 · Opportunity Stage Board · agentscriptdev · Deploy ID: 0AfHs00002yvmA9KAI</span>
+    <span>Generated April 28, 2026</span>
+  </footer>
+
+</div>
+
+<!-- MERMAID ESM -->
+<script type="module">
+import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+mermaid.initialize({ startOnLoad: true, securityLevel: 'loose' });
+</script>
+
+<!-- ZOOM CONTROLS -->
+<script>
+(function() {
+  const wrap = document.getElementById('arch-wrap');
+  const diagram = wrap.querySelector('.mermaid');
+  let scale = 1;
+  let panX = 0, panY = 0;
+  let isPanning = false;
+  let startX, startY;
+
+  function applyTransform() {
+    diagram.style.transform = `scale(${scale}) translate(${panX}px, ${panY}px)`;
+    wrap.classList.toggle('is-zoomed', scale > 1);
+  }
+
+  document.getElementById('zoom-in').addEventListener('click', () => {
+    scale = Math.min(scale + 0.2, 3);
+    applyTransform();
+  });
+  document.getElementById('zoom-out').addEventListener('click', () => {
+    scale = Math.max(scale - 0.2, 0.4);
+    if (scale <= 1) { panX = 0; panY = 0; }
+    applyTransform();
+  });
+  document.getElementById('zoom-reset').addEventListener('click', () => {
+    scale = 1; panX = 0; panY = 0;
+    applyTransform();
+    wrap.classList.remove('is-zoomed');
+  });
+
+  wrap.addEventListener('wheel', (e) => {
+    if (!e.ctrlKey && !e.metaKey) return;
+    e.preventDefault();
+    scale = Math.min(Math.max(scale + (e.deltaY < 0 ? 0.1 : -0.1), 0.4), 3);
+    if (scale <= 1) { panX = 0; panY = 0; }
+    applyTransform();
+  }, { passive: false });
+
+  wrap.addEventListener('mousedown', (e) => {
+    if (scale <= 1) return;
+    isPanning = true;
+    startX = e.clientX - panX;
+    startY = e.clientY - panY;
+    wrap.classList.add('is-panning');
+  });
+  window.addEventListener('mousemove', (e) => {
+    if (!isPanning) return;
+    panX = e.clientX - startX;
+    panY = e.clientY - startY;
+    applyTransform();
+  });
+  window.addEventListener('mouseup', () => {
+    isPanning = false;
+    wrap.classList.remove('is-panning');
+  });
+})();
+</script>
+</body>
+</html>
