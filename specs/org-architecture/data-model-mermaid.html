@@ -1,0 +1,369 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OTIP Data Model – Grouped Crow's Foot</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.29.2/cytoscape.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/cytoscape-fcose@2.2.0/cytoscape-fcose.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:Outfit,"Segoe UI",sans-serif;background:#f3f6f3;color:#1a251e;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+    .hdr{background:#fff;border-bottom:1px solid rgba(0,0,0,.09);padding:10px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;flex-shrink:0;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+    .hdr-title h1{font-size:1.12rem;font-weight:700}
+    .hdr-title p{font-size:.77rem;color:#556055;margin-top:1px}
+    .toolbar{display:flex;gap:6px}
+    .toolbar button{border:1px solid rgba(0,0,0,.12);border-radius:7px;padding:5px 10px;font-family:inherit;font-size:.78rem;cursor:pointer;background:#f8faf8;color:#1a251e;transition:border-color .12s,background .12s}
+    .toolbar button:hover{border-color:#0e8a52;background:#ecfdf5}
+    .legend{display:flex;gap:8px 14px;flex-wrap:wrap;margin-left:auto;align-items:center}
+    .li{display:flex;align-items:center;gap:5px;font-size:.74rem;color:#556055;white-space:nowrap}
+    .dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+    .sw{width:12px;height:12px;border-radius:3px;border:1.5px solid;flex-shrink:0}
+    .edge-svg{display:flex;align-items:center}
+    .content{flex:1;display:grid;grid-template-columns:1fr 310px;overflow:hidden;min-height:0}
+    #cy{width:100%;height:100%;background:radial-gradient(circle at 18% 18%,#e6f4ec40,transparent 45%),radial-gradient(circle at 82% 78%,#dbeafe28,transparent 45%),#f3f6f3}
+    .panel{background:#fff;border-left:1px solid rgba(0,0,0,.09);padding:16px;overflow-y:auto;display:flex;flex-direction:column}
+    .p-empty{margin:auto;text-align:center;color:#93a89a;font-size:.85rem;padding:24px 12px}
+    .p-empty svg{display:block;margin:0 auto 10px;opacity:.3}
+    .p-sec{display:flex;flex-direction:column;gap:11px}
+    .p-eye{font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#93a89a}
+    .p-name{font-size:1.05rem;font-weight:700;line-height:1.35;margin-top:-4px}
+    .brow{display:flex;gap:6px;flex-wrap:wrap}
+    .badge{font-size:.7rem;padding:3px 7px;border-radius:999px;border:1px solid rgba(0,0,0,.09);font-family:"JetBrains Mono",monospace;background:#f5f7f5}
+    .badge.std{background:#dcfce7;border-color:#22c55e;color:#14532d}
+    .badge.cst{background:#fee2e2;border-color:#ef4444;color:#7f1d1d}
+    .p-desc{font-size:.84rem;color:#556055;line-height:1.55}
+    .rl{font-size:.67rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#93a89a}
+    .rlist{list-style:none;display:flex;flex-direction:column;gap:4px}
+    .rlist li{padding:6px 9px;background:#f5f7f5;border-radius:6px;font-size:.79rem;border-left:3px solid #0e8a52;line-height:1.4}
+    @media(max-width:820px){.content{grid-template-columns:1fr;grid-template-rows:1fr 240px}.panel{border-left:none;border-top:1px solid rgba(0,0,0,.09)}}
+  </style>
+</head>
+<body>
+<header class="hdr">
+  <div class="hdr-title">
+    <h1>OTIP Data Model – Grouped with Crow's Foot</h1>
+    <p>Click any entity to inspect it &nbsp;|&nbsp; Ctrl+Scroll to zoom &nbsp;|&nbsp; Drag to pan</p>
+  </div>
+  <div class="toolbar">
+    <button id="btnIn">+</button>
+    <button id="btnOut">-</button>
+    <button id="btnFit">Fit</button>
+  </div>
+  <div class="legend">
+    <div class="li"><span class="dot" style="background:#22c55e"></span>Standard</div>
+    <div class="li"><span class="dot" style="background:#ef4444"></span>Custom</div>
+    <div class="li"><span class="sw" style="background:#EBF4FE55;border-color:#2c5282"></span>RGO</div>
+    <div class="li"><span class="sw" style="background:#ECFDF555;border-color:#276749"></span>Plan Member</div>
+    <div class="li"><span class="sw" style="background:#FFFBEB55;border-color:#92400e"></span>Sponsor/Asset/Benefits</div>
+    <div class="li"><span class="sw" style="background:#F5F3FF55;border-color:#553c9a"></span>Plan Admins</div>
+    <div class="li"><span class="sw" style="background:#FEFCE855;border-color:#a16207"></span>Supporting</div>
+    <div class="li">
+      <span class="edge-svg">
+        <svg width="52" height="14" viewBox="0 0 52 14" fill="none">
+          <line x1="2" y1="7" x2="50" y2="7" stroke="#64748b" stroke-width="1.5"/>
+          <!-- tee at left = "one" -->
+          <line x1="2" y1="2" x2="2" y2="12" stroke="#64748b" stroke-width="2"/>
+          <line x1="7" y1="2" x2="7" y2="12" stroke="#64748b" stroke-width="2"/>
+          <!-- vee at right = "many" -->
+          <polyline points="50,2 42,7 50,12" fill="none" stroke="#64748b" stroke-width="1.5" stroke-linejoin="round"/>
+        </svg>
+      </span>One-to-Many
+    </div>
+    <div class="li">
+      <span class="edge-svg">
+        <svg width="52" height="14" viewBox="0 0 52 14" fill="none">
+          <line x1="2" y1="7" x2="50" y2="7" stroke="#6366f1" stroke-width="1.5" stroke-dasharray="5 3"/>
+          <line x1="2" y1="2" x2="2" y2="12" stroke="#6366f1" stroke-width="2"/>
+          <line x1="7" y1="2" x2="7" y2="12" stroke="#6366f1" stroke-width="2"/>
+          <polyline points="50,2 42,7 50,12" fill="none" stroke="#6366f1" stroke-width="1.5" stroke-linejoin="round"/>
+        </svg>
+      </span>Cross-domain
+    </div>
+    <div class="li">
+      <span class="edge-svg">
+        <svg width="38" height="14" viewBox="0 0 38 14" fill="none">
+          <line x1="2" y1="7" x2="36" y2="7" stroke="#64748b" stroke-width="1.5"/>
+          <line x1="2" y1="2" x2="2" y2="12" stroke="#64748b" stroke-width="2"/>
+          <line x1="7" y1="2" x2="7" y2="12" stroke="#64748b" stroke-width="2"/>
+          <line x1="36" y1="2" x2="36" y2="12" stroke="#64748b" stroke-width="2"/>
+          <line x1="31" y1="2" x2="31" y2="12" stroke="#64748b" stroke-width="2"/>
+        </svg>
+      </span>One-to-One
+    </div>
+  </div>
+</header>
+<div class="content">
+  <div id="cy"></div>
+  <aside class="panel" id="panel">
+    <div class="p-empty">
+      <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+      </svg>
+      Click any entity to see its type, domain, description, and relationships.
+    </div>
+  </aside>
+</div>
+<script>
+var catalog = {
+  AcctRGO:{label:'Account (RGO)',domain:'RGO',type:'std',desc:'RGO-scoped Account representing the responsible group organization context for sponsor and contact relationships.',rels:['1:N to Contact (RGO) — lookup','1:N to ACR (RGO) — via Contact bridge']},
+  ContRGO:{label:'Contact (RGO)',domain:'RGO',type:'std',desc:'Contact record scoped to the RGO domain, linked back to the RGO Account.',rels:['N:1 from Account (RGO)','1:N to ACR (RGO) — bridge record']},
+  ACRRGO:{label:'ACR (RGO)',domain:'RGO',type:'cst',desc:'Junction record bridging Account and Contact in the RGO domain.',rels:['N:1 from Contact (RGO)','N:1 from Account (RGO)']},
+  AcctSponsor:{label:'Account (GB Sponsor)',domain:'Sponsor / Asset / Benefits',type:'std',desc:'Top-level sponsor Account in the group benefits hierarchy. Root parent for plan accounts.',rels:['1:N to Account (GB Plan) — Account.ParentId','1:N to Account (Customer) — Asset_Sponsor__c (cross-domain)']},
+  AcctPlan:{label:'Account (GB Plan)',domain:'Sponsor / Asset / Benefits',type:'std',desc:'Plan-level Account, child of sponsor and parent of division accounts and certificate assets.',rels:['N:1 from Account (GB Sponsor) — ParentId','1:N to Account (GB Division) — ParentId','1:N to Asset (Plan Cert) — plan certificates']},
+  AcctDiv:{label:'Account (GB Division)',domain:'Sponsor / Asset / Benefits',type:'std',desc:'Division-level Account under a Plan Account, segmenting coverage by organizational division.',rels:['N:1 from Account (GB Plan) — ParentId','1:N to Account (Customer) — GB_Division__c (cross-domain)']},
+  AssetPC:{label:'Asset (Plan Cert)',domain:'Sponsor / Asset / Benefits',type:'std',desc:'Plan certificate Asset. Central benefits object linking members, plans, products, and offerings.',rels:['N:1 from Account (GB Plan)','N:1 to Product — Product2Id','1:N to Benefit Offering Dtls — master-detail','cross → Contact (Customer) — certificate link','cross 1:N → Asset Contact Role']},
+  Prod:{label:'Product',domain:'Sponsor / Asset / Benefits',type:'std',desc:'Standard Product referenced by plan certificate Assets and Benefit Offering Details.',rels:['1:N from Asset (Plan Cert) — Product2Id','1:N to Benefit Offering Dtls — product line']},
+  BenOff:{label:'Benefit Offering Dtls',domain:'Sponsor / Asset / Benefits',type:'cst',desc:'Custom object storing benefit configuration details tied to a plan certificate Asset and a Product.',rels:['N:1 from Asset (Plan Cert)','N:1 from Product']},
+  AcctPA:{label:'Account (Plan Admin)',domain:'Plan Administrators',type:'std',desc:'Account representing a Plan Administrator organization, connected through Account Contact Relationship records.',rels:['1:N to ACR (PA 1) — PA bridge']},
+  ACR1:{label:'ACR (PA 1)',domain:'Plan Administrators',type:'cst',desc:'First PA relationship bridge linking Account (Plan Administrator) to Contact (Plan Administrator).',rels:['N:1 from Account (Plan Admin)','1:1 to Contact (Plan Admin)']},
+  ContPA:{label:'Contact (Plan Admin)',domain:'Plan Administrators',type:'std',desc:'Contact for an individual Plan Administrator, bridged via Account Contact Relationship records.',rels:['N:1 from ACR (PA 1)','1:N to ACR (PA 2) — outbound bridge']},
+  ACR2:{label:'ACR (PA 2)',domain:'Plan Administrators',type:'cst',desc:'Second PA relationship bridge on the outbound side of Contact (Plan Administrator).',rels:['N:1 from Contact (Plan Admin)']},
+  AcctCust:{label:'Account (Customer)',domain:'Plan Member',type:'std',desc:'Primary customer Account anchor for plan membership, cases, and interactions.',rels:['1:N to Contact (Customer)','cross N:1 from Account (GB Sponsor)','cross N:1 from Account (GB Division)']},
+  ContCust:{label:'Contact (Customer)',domain:'Plan Member',type:'std',desc:'Customer Contact associated with Cases, plan Assets, and member/spouse roles.',rels:['N:1 from Account (Customer)','1:N to Asset Contact Role — member/spouse link','cross N:1 from Asset (Plan Cert) — certificate link']},
+  AlertRec:{label:'Alert',domain:'Plan Member',type:'cst',desc:'Custom notification record tied to the customer Account for operational flagging during case handling.',rels:['N:1 to Account (Customer)']},
+  CaseRec:{label:'Case',domain:'Plan Member',type:'std',desc:'Service Case with OTIP-specific record types and custom fields for group benefits operations.',rels:['1:1 to Case Add Info — master-detail','1:N to Task','1:N to Case Interaction','cross 1:N to CaseAssetContRole — member auth']},
+  CaseAdd:{label:'Case Add Info',domain:'Plan Member',type:'cst',desc:'Custom object providing OTIP-specific supplementary data attached to a Case.',rels:['1:1 from Case — master record']},
+  TaskRec:{label:'Task',domain:'Plan Member',type:'std',desc:'Standard Task activity records linked to a Case for follow-up action tracking.',rels:['N:1 from Case']},
+  CaseIntr:{label:'Case Interaction',domain:'Plan Member',type:'cst',desc:'Tracks individual interactions attached to a Case, connecting agent Users and AWD integration.',rels:['N:1 from Case','N:1 from User — assigned agent','1:1 to Interaction','cross N:1 to AWD Mapping']},
+  UserRec:{label:'User',domain:'Plan Member',type:'std',desc:'Agent or service user who participates in and is assigned to Case Interactions.',rels:['1:N to Case Interaction']},
+  IntrRec:{label:'Interaction',domain:'Plan Member',type:'cst',desc:'Represents a single communication unit with child detail records and authentication linkage.',rels:['1:1 from Case Interaction','1:N to Interaction Detail — master-detail','cross 1:1 to Interaction Auth']},
+  IntrDet:{label:'Interaction Detail',domain:'Plan Member',type:'cst',desc:'Detail data payload records for each Interaction.',rels:['N:1 from Interaction — master record']},
+  AssetCR:{label:'Asset Contact Role',domain:'Plan Member',type:'cst',desc:'Links plan certificate Assets to member and spouse Contacts.',rels:['N:1 from Contact (Customer)','cross N:1 from Asset (Plan Cert)']},
+  AWDMap:{label:'AWD Mapping',domain:'Supporting Functionality',type:'cst',desc:'Stores AWD integration mapping configuration linking Case Interactions to AWD workflows.',rels:['1:N to AWD User Mapping','cross 1:N from Case Interaction (inbound)']},
+  AWDUser:{label:'AWD User Mapping',domain:'Supporting Functionality',type:'cst',desc:'Binds Salesforce Users to AWD integration identities at the user level.',rels:['N:1 from AWD Mapping']},
+  CACRole:{label:'CaseAssetContRole',domain:'Supporting Functionality',type:'cst',desc:'Authentication framework record linking a Case to an Asset and Contact for member verification.',rels:['cross N:1 from Case']},
+  QRule:{label:'Qualification Rule',domain:'Supporting Functionality',type:'cst',desc:'Defines member qualification criteria within the authentication framework, feeding Verification Rules.',rels:['N:1 to Verification Rule — downstream']},
+  VRule:{label:'Verification Rule',domain:'Supporting Functionality',type:'cst',desc:'Core verification logic used in the authentication framework to validate member identity.',rels:['Input N:1 from Qualification Rule','Input N:1 from Auth Rule','Input N:1 from Auth Header']},
+  IntrAuth:{label:'Interaction Auth',domain:'Supporting Functionality',type:'cst',desc:'Authentication record generated per Interaction, initiating the internal auth sequence.',rels:['cross 1:1 from Interaction','1:N to Auth Header']},
+  AuthHdr:{label:'Auth Header',domain:'Supporting Functionality',type:'cst',desc:'Stores header-level authentication data for an auth sequence.',rels:['N:1 from Interaction Auth','N:1 to Verification Rule']},
+  AuthRule:{label:'Auth Rule',domain:'Supporting Functionality',type:'cst',desc:'Defines the rule logic that drives authentication verification behavior.',rels:['N:1 to Verification Rule']}
+};
+
+var elements = {
+  nodes: [
+    {data:{id:'g-rgo',label:'RGO',isGrp:true}},
+    {data:{id:'g-sab',label:'Sponsor / Asset / Benefits',isGrp:true}},
+    {data:{id:'g-pas',label:'Plan Administrators',isGrp:true}},
+    {data:{id:'g-pm', label:'Plan Member',isGrp:true}},
+    {data:{id:'g-sup',label:'Supporting Functionality',isGrp:true}},
+    {data:{id:'AcctRGO',   label:'Account\n(RGO)',            parent:'g-rgo',ot:'std'}},
+    {data:{id:'ContRGO',   label:'Contact\n(RGO)',            parent:'g-rgo',ot:'std'}},
+    {data:{id:'ACRRGO',    label:'ACR\n(RGO)',               parent:'g-rgo',ot:'cst'}},
+    {data:{id:'AcctSponsor',label:'Account\n(GB Sponsor)',   parent:'g-sab',ot:'std'}},
+    {data:{id:'AcctPlan',  label:'Account\n(GB Plan)',        parent:'g-sab',ot:'std'}},
+    {data:{id:'AcctDiv',   label:'Account\n(GB Division)',    parent:'g-sab',ot:'std'}},
+    {data:{id:'AssetPC',   label:'Asset\n(Plan Cert)',        parent:'g-sab',ot:'std'}},
+    {data:{id:'Prod',      label:'Product',                   parent:'g-sab',ot:'std'}},
+    {data:{id:'BenOff',    label:'Benefit\nOffering Dtls',    parent:'g-sab',ot:'cst'}},
+    {data:{id:'AcctPA',    label:'Account\n(Plan Admin)',     parent:'g-pas',ot:'std'}},
+    {data:{id:'ACR1',      label:'ACR\n(PA 1)',               parent:'g-pas',ot:'cst'}},
+    {data:{id:'ContPA',    label:'Contact\n(Plan Admin)',     parent:'g-pas',ot:'std'}},
+    {data:{id:'ACR2',      label:'ACR\n(PA 2)',               parent:'g-pas',ot:'cst'}},
+    {data:{id:'AcctCust',  label:'Account\n(Customer)',       parent:'g-pm', ot:'std'}},
+    {data:{id:'ContCust',  label:'Contact\n(Customer)',       parent:'g-pm', ot:'std'}},
+    {data:{id:'AlertRec',  label:'Alert',                     parent:'g-pm', ot:'cst'}},
+    {data:{id:'CaseRec',   label:'Case',                      parent:'g-pm', ot:'std'}},
+    {data:{id:'CaseAdd',   label:'Case\nAdd Info',            parent:'g-pm', ot:'cst'}},
+    {data:{id:'TaskRec',   label:'Task',                      parent:'g-pm', ot:'std'}},
+    {data:{id:'CaseIntr',  label:'Case\nInteraction',         parent:'g-pm', ot:'cst'}},
+    {data:{id:'UserRec',   label:'User',                      parent:'g-pm', ot:'std'}},
+    {data:{id:'IntrRec',   label:'Interaction',               parent:'g-pm', ot:'cst'}},
+    {data:{id:'IntrDet',   label:'Interaction\nDetail',       parent:'g-pm', ot:'cst'}},
+    {data:{id:'AssetCR',   label:'Asset\nContact Role',       parent:'g-pm', ot:'cst'}},
+    {data:{id:'AWDMap',    label:'AWD\nMapping',              parent:'g-sup',ot:'cst'}},
+    {data:{id:'AWDUser',   label:'AWD User\nMapping',         parent:'g-sup',ot:'cst'}},
+    {data:{id:'CACRole',   label:'CaseAsset\nContRole',       parent:'g-sup',ot:'cst'}},
+    {data:{id:'QRule',     label:'Qualification\nRule',       parent:'g-sup',ot:'cst'}},
+    {data:{id:'VRule',     label:'Verification\nRule',        parent:'g-sup',ot:'cst'}},
+    {data:{id:'IntrAuth',  label:'Interaction\nAuth',         parent:'g-sup',ot:'cst'}},
+    {data:{id:'AuthHdr',   label:'Auth\nHeader',              parent:'g-sup',ot:'cst'}},
+    {data:{id:'AuthRule',  label:'Auth\nRule',                parent:'g-sup',ot:'cst'}}
+  ],
+  edges: [
+    // RGO
+    {data:{id:'e01',source:'AcctRGO',   target:'ContRGO',    card:'otm',xd:false,sL:'1',tL:'N'}},
+    {data:{id:'e02',source:'ContRGO',   target:'ACRRGO',     card:'otm',xd:false,sL:'1',tL:'N'}},
+    // SAB
+    {data:{id:'e03',source:'AcctSponsor',target:'AcctPlan',  card:'otm',xd:false,sL:'1',tL:'N'}},
+    {data:{id:'e04',source:'AcctPlan',  target:'AcctDiv',    card:'otm',xd:false,sL:'1',tL:'N'}},
+    {data:{id:'e05',source:'AcctPlan',  target:'AssetPC',    card:'otm',xd:false,sL:'1',tL:'N'}},
+    {data:{id:'e06',source:'AssetPC',   target:'Prod',       card:'mto',xd:false,sL:'N',tL:'1'}},
+    {data:{id:'e07',source:'AssetPC',   target:'BenOff',     card:'otm',xd:false,sL:'1',tL:'N'}},
+    {data:{id:'e08',source:'Prod',      target:'BenOff',     card:'otm',xd:false,sL:'1',tL:'N'}},
+    // PAS
+    {data:{id:'e09',source:'AcctPA',    target:'ACR1',       card:'otm',xd:false,sL:'1',tL:'N'}},
+    {data:{id:'e10',source:'ACR1',      target:'ContPA',     card:'mto',xd:false,sL:'N',tL:'1'}},
+    {data:{id:'e11',source:'ContPA',    target:'ACR2',       card:'otm',xd:false,sL:'1',tL:'N'}},
+    // PM
+    {data:{id:'e12',source:'AcctCust',  target:'ContCust',   card:'otm',xd:false,sL:'1',tL:'N'}},
+    {data:{id:'e13',source:'AlertRec',  target:'AcctCust',   card:'mto',xd:false,sL:'N',tL:'1'}},
+    {data:{id:'e14',source:'CaseRec',   target:'CaseAdd',    card:'oto',xd:false,sL:'1',tL:'1'}},
+    {data:{id:'e15',source:'CaseRec',   target:'TaskRec',    card:'otm',xd:false,sL:'1',tL:'N'}},
+    {data:{id:'e16',source:'CaseRec',   target:'CaseIntr',   card:'otm',xd:false,sL:'1',tL:'N'}},
+    {data:{id:'e17',source:'CaseIntr',  target:'IntrRec',    card:'oto',xd:false,sL:'1',tL:'1'}},
+    {data:{id:'e18',source:'UserRec',   target:'CaseIntr',   card:'otm',xd:false,sL:'1',tL:'N'}},
+    {data:{id:'e19',source:'IntrRec',   target:'IntrDet',    card:'otm',xd:false,sL:'1',tL:'N'}},
+    {data:{id:'e20',source:'ContCust',  target:'AssetCR',    card:'otm',xd:false,sL:'1',tL:'N'}},
+    // Cross-domain
+    {data:{id:'e21',source:'AcctSponsor',target:'AcctCust',  card:'otm',xd:true, sL:'1',tL:'N'}},
+    {data:{id:'e22',source:'AcctDiv',   target:'AcctCust',   card:'otm',xd:true, sL:'1',tL:'N'}},
+    {data:{id:'e23',source:'AssetPC',   target:'ContCust',   card:'mto',xd:true, sL:'N',tL:'1'}},
+    {data:{id:'e24',source:'AssetPC',   target:'AssetCR',    card:'otm',xd:true, sL:'1',tL:'N'}},
+    {data:{id:'e25',source:'CaseIntr',  target:'AWDMap',     card:'mto',xd:true, sL:'N',tL:'1'}},
+    {data:{id:'e26',source:'IntrRec',   target:'IntrAuth',   card:'oto',xd:true, sL:'1',tL:'1'}},
+    {data:{id:'e27',source:'CaseRec',   target:'CACRole',    card:'otm',xd:true, sL:'1',tL:'N'}},
+    // SUP
+    {data:{id:'e28',source:'AWDMap',    target:'AWDUser',    card:'otm',xd:false,sL:'1',tL:'N'}},
+    {data:{id:'e29',source:'QRule',     target:'VRule',      card:'mto',xd:false,sL:'N',tL:'1'}},
+    {data:{id:'e30',source:'AuthRule',  target:'VRule',      card:'mto',xd:false,sL:'N',tL:'1'}},
+    {data:{id:'e31',source:'IntrAuth',  target:'AuthHdr',    card:'otm',xd:false,sL:'1',tL:'N'}},
+    {data:{id:'e32',source:'AuthHdr',   target:'VRule',      card:'mto',xd:false,sL:'N',tL:'1'}}
+  ]
+};
+
+var cy = cytoscape({
+  container: document.getElementById('cy'),
+  elements: elements,
+  style: [
+    // ── Groups ──
+    {selector:'node[?isGrp]', style:{
+      'label':'data(label)',
+      'text-valign':'top','text-halign':'center',
+      'text-margin-y':'-8px',
+      'font-family':'Outfit,sans-serif','font-size':'11.5px','font-weight':'700',
+      'text-wrap':'wrap',
+      'padding':'22px',
+      'border-width':2,'border-opacity':0.75,
+      'background-opacity':0.22,
+      'z-index':0
+    }},
+    {selector:'#g-rgo',style:{'background-color':'#dbeafe','border-color':'#2c5282','color':'#1e3a5f'}},
+    {selector:'#g-sab',style:{'background-color':'#fef3c7','border-color':'#92400e','color':'#451a03'}},
+    {selector:'#g-pas',style:{'background-color':'#ede9fe','border-color':'#553c9a','color':'#2e1065'}},
+    {selector:'#g-pm', style:{'background-color':'#d1fae5','border-color':'#276749','color':'#14532d'}},
+    {selector:'#g-sup',style:{'background-color':'#fef9c3','border-color':'#a16207','color':'#3a1c00'}},
+    // ── Entity nodes ──
+    {selector:'node:childless', style:{
+      'label':'data(label)',
+      'text-valign':'center','text-halign':'center',
+      'text-wrap':'wrap','text-max-width':'82px',
+      'width':94,'height':52,
+      'shape':'round-rectangle',
+      'font-family':'"JetBrains Mono",Consolas,monospace','font-size':'10.5px',
+      'background-color':'#ffffff',
+      'border-width':2,
+      'color':'#1a251e',
+      'z-index':10
+    }},
+    {selector:'node[ot="std"]',style:{'border-color':'#22c55e'}},
+    {selector:'node[ot="cst"]',style:{'border-color':'#ef4444'}},
+    {selector:'node:childless:hover',style:{'background-color':'#f0fdf4','z-index':20}},
+    {selector:'node.sel',style:{'background-color':'#ecfdf5','border-color':'#0e8a52','border-width':3,'z-index':30}},
+    // ── Edges base ──
+    {selector:'edge', style:{
+      'curve-style':'bezier',
+      'line-color':'#94a3b8',
+      'width':1.6,
+      'source-label':'data(sL)',
+      'target-label':'data(tL)',
+      'source-text-offset':26,
+      'target-text-offset':26,
+      'font-size':'9.5px',
+      'font-family':'"JetBrains Mono",Consolas,monospace',
+      'color':'#475569',
+      'text-background-color':'#ffffff',
+      'text-background-opacity':0.9,
+      'text-background-padding':'1px',
+      'z-index':5
+    }},
+    // ── Crow's foot: one-to-many  source=tee(|)  target=vee(>)
+    {selector:'edge[card="otm"]',style:{
+      'source-arrow-shape':'tee',
+      'source-arrow-color':'#94a3b8',
+      'target-arrow-shape':'vee',
+      'target-arrow-color':'#94a3b8',
+      'arrow-scale':1.3
+    }},
+    // ── Crow's foot: many-to-one  source=vee(>)  target=tee(|)
+    {selector:'edge[card="mto"]',style:{
+      'source-arrow-shape':'vee',
+      'source-arrow-color':'#94a3b8',
+      'target-arrow-shape':'tee',
+      'target-arrow-color':'#94a3b8',
+      'arrow-scale':1.3
+    }},
+    // ── One-to-one  both ends = tee
+    {selector:'edge[card="oto"]',style:{
+      'source-arrow-shape':'tee',
+      'source-arrow-color':'#94a3b8',
+      'target-arrow-shape':'tee',
+      'target-arrow-color':'#94a3b8',
+      'arrow-scale':1.3
+    }},
+    // ── Cross-domain: purple dashed, same arrow shapes per card
+    {selector:'edge[?xd]',style:{
+      'line-style':'dashed',
+      'line-dash-pattern':[7,4],
+      'line-color':'#6366f1',
+      'source-arrow-color':'#6366f1',
+      'target-arrow-color':'#6366f1',
+      'color':'#4338ca'
+    }}
+  ],
+  layout:{
+    name:'fcose',
+    quality:'default',
+    randomize:false,
+    animate:false,
+    padding:40,
+    nodeDimensionsIncludeLabels:true,
+    uniformNodeDimensions:false,
+    packComponents:true,
+    nodeRepulsion:6500,
+    idealEdgeLength:80,
+    edgeElasticity:0.45,
+    nestingFactor:0.1,
+    gravity:0.25,
+    gravityRange:3.8,
+    gravityCompound:1.0,
+    gravityRangeCompound:1.5,
+    numIter:2500,
+    tile:true,
+    tilingPaddingVertical:12,
+    tilingPaddingHorizontal:12
+  }
+});
+
+var activeNode = null;
+cy.on('tap','node:childless',function(e){
+  var node = e.target;
+  if(activeNode){activeNode.removeClass('sel');}
+  node.addClass('sel');
+  activeNode = node;
+  var d = catalog[node.id()];
+  if(!d) return;
+  var t = d.type==='std'?'Standard':'Custom';
+  var li = d.rels.map(function(r){return '<li>'+r+'</li>';}).join('');
+  document.getElementById('panel').innerHTML =
+    '<div class="p-sec">'+
+      '<p class="p-eye">Object Details</p>'+
+      '<h2 class="p-name">'+d.label+'</h2>'+
+      '<div class="brow"><span class="badge '+d.type+'">'+t+' Object</span><span class="badge">'+d.domain+'</span></div>'+
+      '<p class="p-desc">'+d.desc+'</p>'+
+      '<p class="rl">Relationships (Crow\'s Foot)</p>'+
+      '<ul class="rlist">'+li+'</ul>'+
+    '</div>';
+});
+
+document.getElementById('btnIn').addEventListener('click',function(){
+  cy.zoom({level:cy.zoom()*1.25,renderedPosition:{x:cy.width()/2,y:cy.height()/2}});
+});
+document.getElementById('btnOut').addEventListener('click',function(){
+  cy.zoom({level:cy.zoom()/1.25,renderedPosition:{x:cy.width()/2,y:cy.height()/2}});
+});
+document.getElementById('btnFit').addEventListener('click',function(){cy.fit(undefined,40);});
+</script>
+</body>
+</html>
