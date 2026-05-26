@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Full access to author and consume Dynamic Reports (admins).</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>Dynamic Reporting Admin</label>
+    <license>Salesforce</license>
+
+    <classAccesses>
+        <apexClass>DynamicReportController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>PromptSOQLGenerator</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>SecureSOQLValidator</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+
+    <objectPermissions>
+        <object>Report_Definition__c</object>
+        <allowCreate>true</allowCreate>
+        <allowDelete>true</allowDelete>
+        <allowEdit>true</allowEdit>
+        <allowRead>true</allowRead>
+        <modifyAllRecords>true</modifyAllRecords>
+        <viewAllRecords>true</viewAllRecords>
+    </objectPermissions>
+    <objectPermissions>
+        <object>Report_Source__c</object>
+        <allowCreate>true</allowCreate>
+        <allowDelete>true</allowDelete>
+        <allowEdit>true</allowEdit>
+        <allowRead>true</allowRead>
+        <modifyAllRecords>true</modifyAllRecords>
+        <viewAllRecords>true</viewAllRecords>
+    </objectPermissions>
+    <objectPermissions>
+        <object>Report_Join__c</object>
+        <allowCreate>true</allowCreate>
+        <allowDelete>true</allowDelete>
+        <allowEdit>true</allowEdit>
+        <allowRead>true</allowRead>
+        <modifyAllRecords>true</modifyAllRecords>
+        <viewAllRecords>true</viewAllRecords>
+    </objectPermissions>
+    <objectPermissions>
+        <object>Report_Filter__c</object>
+        <allowCreate>true</allowCreate>
+        <allowDelete>true</allowDelete>
+        <allowEdit>true</allowEdit>
+        <allowRead>true</allowRead>
+        <modifyAllRecords>true</modifyAllRecords>
+        <viewAllRecords>true</viewAllRecords>
+    </objectPermissions>
+    <objectPermissions>
+        <object>Report_Chart_Config__c</object>
+        <allowCreate>true</allowCreate>
+        <allowDelete>true</allowDelete>
+        <allowEdit>true</allowEdit>
+        <allowRead>true</allowRead>
+        <modifyAllRecords>true</modifyAllRecords>
+        <viewAllRecords>true</viewAllRecords>
+    </objectPermissions>
+
+    <fieldPermissions><field>Report_Definition__c.Active__c</field><editable>true</editable><readable>true</readable></fieldPermissions>
+    <fieldPermissions><field>Report_Definition__c.Description__c</field><editable>true</editable><readable>true</readable></fieldPermissions>
+    <fieldPermissions><field>Report_Definition__c.Row_Threshold_Reject__c</field><editable>true</editable><readable>true</readable></fieldPermissions>
+    <fieldPermissions><field>Report_Definition__c.Row_Threshold_Server__c</field><editable>true</editable><readable>true</readable></fieldPermissions>
+    <fieldPermissions><field>Report_Definition__c.Description__c</field><editable>true</editable><readable>true</readable></fieldPermissions>
+    <fieldPermissions><field>Report_Definition__c.Row_Threshold_Reject__c</field><editable>true</editable><readable>true</readable></fieldPermissions>
+    <fieldPermissions><field>Report_Definition__c.Row_Threshold_Server__c</field><editable>true</editable><readable>true</readable></fieldPermissions>
+
+    <fieldPermissions><field>Report_Source__c.Estimated_Row_Count__c</field><editable>true</editable><readable>true</readable></fieldPermissions>
+    <fieldPermissions><field>Report_Source__c.Last_Probed__c</field><editable>true</editable><readable>true</readable></fieldPermissions>
+    <fieldPermissions><field>Report_Source__c.Prompt_NL_Description__c</field><editable>true</editable><readable>true</readable></fieldPermissions>
+    <fieldPermissions><field>Report_Source__c.SOQL_Query__c</field><editable>true</editable><readable>true</readable></fieldPermissions>
+
+    <fieldPermissions><field>Report_Filter__c.Default_Value__c</field><editable>true</editable><readable>true</readable></fieldPermissions>
+    <fieldPermissions><field>Report_Filter__c.User_Editable__c</field><editable>true</editable><readable>true</readable></fieldPermissions>
+
+    <fieldPermissions><field>Report_Chart_Config__c.Color_Palette__c</field><editable>true</editable><readable>true</readable></fieldPermissions>
+    <fieldPermissions><field>Report_Chart_Config__c.Series_Field__c</field><editable>true</editable><readable>true</readable></fieldPermissions>
+</PermissionSet>

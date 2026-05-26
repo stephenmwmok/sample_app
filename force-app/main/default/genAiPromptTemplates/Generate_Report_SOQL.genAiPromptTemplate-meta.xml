@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GenAiPromptTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <activeVersionIdentifier>BrQtr0bTrSC4lpYTj9V0UO1UV7CiQU1mixXzJCq99ME=_2</activeVersionIdentifier>
+    <developerName>Generate_Report_SOQL</developerName>
+    <masterLabel>Generate_Report_SOQL</masterLabel>
+    <overridable>false</overridable>
+    <templateVersions>
+        <content>
+
+naturalLanguageDescription: {!$Input:naturalLanguageDescription}
+
+targetSObject: {!$Input:targetSObject}
+
+availableFields: {!$Input:availableFields}
+
+Return ONLY a valid SOQL SELECT statement with no markdown, no explanation, no DML.
+</content>
+        <fileDroppingStrategy>{&quot;dropFilesBy&quot;:&quot;LAST_MODIFIED_DATE&quot;,&quot;dropFileStartingWith&quot;:&quot;OLDEST&quot;}</fileDroppingStrategy>
+        <inputs>
+            <apiName>naturalLanguageDescription</apiName>
+            <definition>primitive://String</definition>
+            <masterLabel>naturalLanguageDescription</masterLabel>
+            <referenceName>Input:naturalLanguageDescription</referenceName>
+            <required>true</required>
+        </inputs>
+        <inputs>
+            <apiName>targetSObject</apiName>
+            <definition>primitive://String</definition>
+            <masterLabel>targetSObject</masterLabel>
+            <referenceName>Input:targetSObject</referenceName>
+            <required>true</required>
+        </inputs>
+        <inputs>
+            <apiName>availableFields</apiName>
+            <definition>primitive://String</definition>
+            <masterLabel>availableFields</masterLabel>
+            <referenceName>Input:availableFields</referenceName>
+            <required>true</required>
+        </inputs>
+        <isCitationEnabled>false</isCitationEnabled>
+        <primaryModel>sfdc_ai__DefaultGPT5Mini</primaryModel>
+        <status>Published</status>
+        <versionIdentifier>BrQtr0bTrSC4lpYTj9V0UO1UV7CiQU1mixXzJCq99ME=_1</versionIdentifier>
+    </templateVersions>
+    <templateVersions>
+        <content>You are a Salesforce SOQL expert.
+
+Task: Generate a valid SOQL SELECT query for the {!$Input:targetSObject} sObject.
+
+Natural language request: {!$Input:naturalLanguageDescription}
+
+Available fields: {!$Input:availableFields}
+
+Rules:
+- Extract ALL filter conditions from the request (numeric comparisons, open/closed status, stage names, date ranges) and apply them as WHERE clause predicates
+- Select only the most relevant fields from the available fields list
+- Include LIMIT 2000
+- Return ONLY the SOQL query — no markdown, no code blocks, no explanation
+</content>
+        <fileDroppingStrategy>{&quot;dropFilesBy&quot;:&quot;LAST_MODIFIED_DATE&quot;,&quot;dropFileStartingWith&quot;:&quot;OLDEST&quot;}</fileDroppingStrategy>
+        <inputs>
+            <apiName>naturalLanguageDescription</apiName>
+            <definition>primitive://String</definition>
+            <masterLabel>naturalLanguageDescription</masterLabel>
+            <referenceName>Input:naturalLanguageDescription</referenceName>
+            <required>true</required>
+        </inputs>
+        <inputs>
+            <apiName>targetSObject</apiName>
+            <definition>primitive://String</definition>
+            <masterLabel>targetSObject</masterLabel>
+            <referenceName>Input:targetSObject</referenceName>
+            <required>true</required>
+        </inputs>
+        <inputs>
+            <apiName>availableFields</apiName>
+            <definition>primitive://String</definition>
+            <masterLabel>availableFields</masterLabel>
+            <referenceName>Input:availableFields</referenceName>
+            <required>true</required>
+        </inputs>
+        <isCitationEnabled>false</isCitationEnabled>
+        <primaryModel>sfdc_ai__DefaultGPT5Mini</primaryModel>
+        <status>Published</status>
+        <versionIdentifier>BrQtr0bTrSC4lpYTj9V0UO1UV7CiQU1mixXzJCq99ME=_2</versionIdentifier>
+    </templateVersions>
+    <type>einstein_gpt__flex</type>
+    <visibility>Global</visibility>
+</GenAiPromptTemplate>

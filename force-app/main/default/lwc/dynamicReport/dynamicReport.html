@@ -1,0 +1,50 @@
+<template>
+    <lightning-card title={definition.name} icon-name="utility:chart">
+        <div slot="actions">
+            <template if:true={allowExport}>
+                <lightning-button-group>
+                    <lightning-button label="Refresh" icon-name="utility:refresh" onclick={handleRefresh}></lightning-button>
+                    <lightning-button label="Export CSV" icon-name="utility:download" onclick={handleExportCsv}></lightning-button>
+                    <lightning-button label="Export PNG" icon-name="utility:image" onclick={handleExportPng}></lightning-button>
+                </lightning-button-group>
+            </template>
+        </div>
+
+        <div class="slds-p-horizontal_medium">
+            <template if:true={loading}>
+                <lightning-spinner alternative-text="Loading report..."></lightning-spinner>
+            </template>
+
+            <template if:true={error}>
+                <div class="slds-notify slds-notify_alert slds-theme_alert-texture slds-theme_error" role="alert">
+                    <span class="slds-assistive-text">Error</span>
+                    <h2>{error}</h2>
+                </div>
+            </template>
+
+            <template if:false={error}>
+                <template if:true={statusMessage}>
+                    <p class="slds-text-body_small slds-text-color_weak slds-p-bottom_x-small">{statusMessage}</p>
+                </template>
+
+                <div class="chart-container" style={chartContainerStyle}>
+                    <canvas class="chart"></canvas>
+                </div>
+
+                <template if:true={showDataTable}>
+                    <template if:true={hasData}>
+                        <div class="slds-p-top_medium">
+                            <lightning-datatable
+                                key-field="Id"
+                                data={rows}
+                                columns={tableColumns}
+                                hide-checkbox-column
+                                show-row-number-column>
+                            </lightning-datatable>
+                        </div>
+                    </template>
+                </template>
+            </template>
+        </div>
+    </lightning-card>
+</template>

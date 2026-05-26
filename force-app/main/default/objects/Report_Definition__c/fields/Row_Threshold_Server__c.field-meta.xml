@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Row_Threshold_Server__c</fullName>
+    <defaultValue>2000</defaultValue>
+    <description>Composite row count below which Auto mode picks server-side execution.</description>
+    <externalId>false</externalId>
+    <label>Server Row Threshold</label>
+    <precision>9</precision>
+    <required>false</required>
+    <scale>0</scale>
+    <trackTrending>false</trackTrending>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>

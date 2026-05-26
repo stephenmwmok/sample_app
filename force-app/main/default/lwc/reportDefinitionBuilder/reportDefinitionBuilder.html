@@ -1,0 +1,266 @@
+﻿<template>
+    <lightning-card title="Report Builder" icon-name="custom:custom14">
+        <div class="slds-p-horizontal_medium">
+            <template if:true={loading}>
+                <lightning-spinner alternative-text="Working..."></lightning-spinner>
+            </template>
+
+            <!-- ── Step tabs ─────────────────────────────────────────── -->
+            <div class="slds-p-bottom_small" style="display:flex;gap:16px;border-bottom:1px solid #dddbda;margin-bottom:16px">
+                <span style="cursor:pointer;font-weight:bold;color:#0070d2;border-bottom:2px solid #0070d2;padding-bottom:4px" onclick={handleStep0Click}>1. Sources &amp; Joins</span>
+                <span style="cursor:pointer;color:#3e3e3c;padding-bottom:4px" onclick={handleStep1Click}>2. Chart</span>
+                <span style="cursor:pointer;color:#3e3e3c;padding-bottom:4px" onclick={handleStep2Click}>3. Probe</span>
+            </div>
+
+            <!-- ══════════════════════════════════════════════════════════
+                 STEP 1 — Sources & Joins (NL plan)
+                 ══════════════════════════════════════════════════════════ -->
+            <template if:true={isStep0}>
+
+                <!-- NL prompt row -->
+                <lightning-textarea
+                    label="Describe what you want to report on"
+                    value={planNl}
+                    onchange={handlePlanNlChange}
+                    placeholder="e.g. Show me open opportunities with their account name and industry, grouped by stage"
+                    max-length="1000">
+                </lightning-textarea>
+                <div class="slds-p-top_x-small slds-p-bottom_medium">
+                    <lightning-button
+                        label="Suggest Sources &amp; Joins"
+                        variant="brand"
+                        icon-name="utility:einstein"
+                        disabled={planSuggesting}
+                        onclick={handleSuggestPlan}>
+                    </lightning-button>
+                </div>
+
+                <!-- ── Sources ──────────────────────────────────────── -->
+                <h3 class="slds-text-heading_small slds-p-bottom_x-small">Sources</h3>
+                <template if:true={noPlanSources}>
+                    <p class="slds-text-color_weak slds-p-bottom_small">No sources yet. Use Suggest or add one manually.</p>
+                </template>
+
+                <template for:each={planSources} for:item="src" for:index="idx">
+                    <div key={src._key} class="slds-box slds-m-bottom_small" style="position:relative">
+                        <div class="slds-grid slds-gutters">
+                            <div class="slds-col slds-size_4-of-12">
+                                <lightning-input
+                                    label="Source Name"
+                                    value={src.name}
+                                    data-index={idx}
+                                    data-field="name"
+                                    onchange={handleSrcFieldChange}>
+                                </lightning-input>
+                            </div>
+                            <div class="slds-col slds-size_3-of-12">
+                                <lightning-input
+                                    label="sObject API Name"
+                                    value={src.primaryObject}
+                                    data-index={idx}
+                                    data-field="primaryObject"
+                                    onchange={handleSrcFieldChange}>
+                                </lightning-input>
+                            </div>
+                            <div class="slds-col slds-size_4-of-12">
+                                <lightning-textarea
+                                    label="SOQL Query"
+                                    value={src.soqlQuery}
+                                    data-index={idx}
+                                    data-field="soqlQuery"
+                                    onchange={handleSrcFieldChange}>
+                                </lightning-textarea>
+                                <template if:true={src.validationMessage}>
+                                    <p class="slds-text-color_error slds-text-body_small">{src.validationMessage}</p>
+                                </template>
+                            </div>
+                            <div class="slds-col slds-size_1-of-12" style="display:flex;align-items:center;padding-top:24px">
+                                <lightning-button-icon
+                                    icon-name="utility:delete"
+                                    variant="bare"
+                                    alternative-text="Remove source"
+                                    data-index={idx}
+                                    onclick={handleRemoveSource}>
+                                </lightning-button-icon>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+
+                <lightning-button
+                    label="Add Source Manually"
+                    variant="neutral"
+                    icon-name="utility:add"
+                    onclick={handleAddSource}
+                    class="slds-m-bottom_medium">
+                </lightning-button>
+
+                <!-- ── Joins ────────────────────────────────────────── -->
+                <h3 class="slds-text-heading_small slds-p-bottom_x-small slds-m-top_small">Joins</h3>
+                <template if:true={noPlanJoins}>
+                    <p class="slds-text-color_weak slds-p-bottom_small">No joins. Single-source reports don't need joins.</p>
+                </template>
+
+                <template for:each={planJoinsView} for:item="j" for:index="jdx">
+                    <div key={j._key} class="slds-box slds-m-bottom_small">
+                        <div class="slds-grid slds-gutters slds-grid_vertical-align-end">
+                            <div class="slds-col">
+                                <lightning-combobox
+                                    label="Left Source"
+                                    value={j.leftIndexStr}
+                                    options={planSourceOptions}
+                                    data-index={jdx}
+                                    data-field="leftSourceIndex"
+                                    onchange={handleJoinFieldChange}>
+                                </lightning-combobox>
+                            </div>
+                            <div class="slds-col">
+                                <lightning-input
+                                    label="Left Key Field"
+                                    value={j.leftKey}
+                                    data-index={jdx}
+                                    data-field="leftKey"
+                                    onchange={handleJoinFieldChange}>
+                                </lightning-input>
+                            </div>
+                            <div class="slds-col">
+                                <lightning-combobox
+                                    label="Join Type"
+                                    value={j.joinType}
+                                    options={joinTypeOptions}
+                                    data-index={jdx}
+                                    data-field="joinType"
+                                    onchange={handleJoinFieldChange}>
+                                </lightning-combobox>
+                            </div>
+                            <div class="slds-col">
+                                <lightning-input
+                                    label="Right Key Field"
+                                    value={j.rightKey}
+                                    data-index={jdx}
+                                    data-field="rightKey"
+                                    onchange={handleJoinFieldChange}>
+                                </lightning-input>
+                            </div>
+                            <div class="slds-col">
+                                <lightning-combobox
+                                    label="Right Source"
+                                    value={j.rightIndexStr}
+                                    options={planSourceOptions}
+                                    data-index={jdx}
+                                    data-field="rightSourceIndex"
+                                    onchange={handleJoinFieldChange}>
+                                </lightning-combobox>
+                            </div>
+                            <div class="slds-col" style="padding-bottom:8px">
+                                <lightning-button-icon
+                                    icon-name="utility:delete"
+                                    variant="bare"
+                                    alternative-text="Remove join"
+                                    data-index={jdx}
+                                    onclick={handleRemoveJoin}>
+                                </lightning-button-icon>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+
+                <lightning-button
+                    label="Add Join"
+                    variant="neutral"
+                    icon-name="utility:add"
+                    onclick={handleAddJoin}
+                    class="slds-m-bottom_medium">
+                </lightning-button>
+
+                <!-- Save plan -->
+                <div class="slds-border_top slds-p-top_small">
+                    <lightning-button
+                        label="Save Plan to Org"
+                        variant="brand"
+                        icon-name="utility:save"
+                        onclick={handleSavePlan}>
+                    </lightning-button>
+                    <p class="slds-text-body_small slds-text-color_weak slds-p-top_xx-small">
+                        This replaces any existing sources and joins for this report definition.
+                    </p>
+                </div>
+            </template>
+
+            <!-- ══════════════════════════════════════════════════════════
+                 STEP 2 — Chart configuration
+                 ══════════════════════════════════════════════════════════ -->
+            <template if:true={isStep1}>
+                <h2 class="slds-text-heading_small slds-p-bottom_x-small">Chart Configuration</h2>
+                <p class="slds-text-body_small slds-text-color_weak slds-p-bottom_small">
+                    Select fields from your saved queries.
+                </p>
+                <div class="slds-box">
+                    <lightning-combobox
+                        label="Dimension Field (X-axis / Slice)"
+                        value={chartDimension}
+                        options={availableFields}
+                        onchange={handleChartDimChange}
+                        placeholder="Select a field">
+                    </lightning-combobox>
+                    <lightning-combobox
+                        label="Measure Field (Value)"
+                        value={chartMeasure}
+                        options={availableFields}
+                        onchange={handleChartMeasureChange}
+                        placeholder="Select a field">
+                    </lightning-combobox>
+                    <lightning-combobox
+                        label="Aggregation"
+                        value={chartAggregation}
+                        options={aggregationOptions}
+                        onchange={handleChartAggChange}>
+                    </lightning-combobox>
+                    <lightning-combobox
+                        label="Series Field (optional — for grouped/stacked)"
+                        value={chartSeries}
+                        options={availableFields}
+                        onchange={handleChartSeriesChange}
+                        placeholder="Select a field (optional)">
+                    </lightning-combobox>
+                    <div class="slds-p-top_x-small">
+                        <lightning-button label="Save Chart Config" variant="brand" onclick={handleSaveChart}></lightning-button>
+                    </div>
+                </div>
+            </template>
+
+            <!-- ══════════════════════════════════════════════════════════
+                 STEP 3 — Probe & Preview
+                 ══════════════════════════════════════════════════════════ -->
+            <template if:true={isStep2}>
+                <h2 class="slds-text-heading_small slds-p-bottom_x-small">Probe &amp; Preview</h2>
+                <p class="slds-text-body_small slds-text-color_weak slds-p-bottom_small">
+                    Runs COUNT() against each source to estimate row volume and recommend an execution mode.
+                </p>
+                <lightning-button
+                    label="Run Probe"
+                    variant="brand"
+                    icon-name="utility:metrics"
+                    onclick={handleProbe}>
+                </lightning-button>
+                <template if:true={probe}>
+                    <div class="slds-box slds-m-top_small">
+                        <p><strong>Composite Estimate:</strong> {probe.compositeEstimate} rows</p>
+                        <p><strong>Recommended Mode:</strong> {probeMode}</p>
+                        <p><strong>Rationale:</strong> {probeRationale}</p>
+                    </div>
+                </template>
+            </template>
+
+            <!-- ── Navigation ─────────────────────────────────────────── -->
+            <div class="slds-p-top_medium slds-p-bottom_small">
+                <template if:true={canGoBack}>
+                    <lightning-button label="Back" onclick={handleBack} class="slds-m-right_x-small"></lightning-button>
+                </template>
+                <template if:true={canGoNext}>
+                    <lightning-button label="Next" variant="neutral" onclick={handleNext}></lightning-button>
+                </template>
+            </div>
+        </div>
+    </lightning-card>
+</template>

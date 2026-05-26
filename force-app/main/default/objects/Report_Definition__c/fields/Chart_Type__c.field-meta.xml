@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Chart_Type__c</fullName>
+    <externalId>false</externalId>
+    <label>Chart Type</label>
+    <required>true</required>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value><fullName>Bar</fullName><default>true</default><label>Bar</label></value>
+            <value><fullName>Line</fullName><default>false</default><label>Line</label></value>
+            <value><fullName>Pie</fullName><default>false</default><label>Pie</label></value>
+            <value><fullName>Doughnut</fullName><default>false</default><label>Doughnut</label></value>
+            <value><fullName>Scatter</fullName><default>false</default><label>Scatter</label></value>
+            <value><fullName>StackedBar</fullName><default>false</default><label>Stacked Bar</label></value>
+            <value><fullName>Heatmap</fullName><default>false</default><label>Heatmap</label></value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

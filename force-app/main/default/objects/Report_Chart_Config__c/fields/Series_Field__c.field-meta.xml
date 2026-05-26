@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Series_Field__c</fullName>
+    <description>Optional grouping field for series (e.g., per-stage breakdown in stacked bar).</description>
+    <externalId>false</externalId>
+    <label>Series Field</label>
+    <length>120</length>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

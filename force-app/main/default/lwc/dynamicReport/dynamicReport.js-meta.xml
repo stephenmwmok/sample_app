@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>62.0</apiVersion>
+    <isExposed>true</isExposed>
+    <masterLabel>Dynamic Report</masterLabel>
+    <description>Renders a chart from a Report_Definition__c record. Auto-routes between server-side Apex join and client-side chunked fetch + JS join based on row count.</description>
+    <targets>
+        <target>lightning__AppPage</target>
+        <target>lightning__RecordPage</target>
+        <target>lightning__HomePage</target>
+        <target>lightningCommunity__Page</target>
+        <target>lightningCommunity__Default</target>
+    </targets>
+    <targetConfigs>
+        <targetConfig targets="lightning__AppPage,lightning__RecordPage,lightning__HomePage">
+            <property name="definitionId" type="String" label="Report Definition Id" required="true" description="18-character Id of the Report_Definition__c record." />
+            <property name="height" type="Integer" label="Chart Height (px)" default="400" />
+            <property name="showFilters" type="Boolean" label="Show Filters" default="true" />
+            <property name="showDataTable" type="Boolean" label="Show Data Table" default="true" />
+            <property name="allowExport" type="Boolean" label="Allow Export (CSV/PNG)" default="true" />
+        </targetConfig>
+        <targetConfig targets="lightningCommunity__Default">
+            <property name="definitionId" type="String" label="Report Definition Id" required="true" />
+            <property name="height" type="Integer" label="Chart Height (px)" default="400" />
+            <property name="showFilters" type="Boolean" label="Show Filters" default="true" />
+            <property name="showDataTable" type="Boolean" label="Show Data Table" default="true" />
+            <property name="allowExport" type="Boolean" label="Allow Export (CSV/PNG)" default="true" />
+        </targetConfig>
+    </targetConfigs>
+</LightningComponentBundle>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Filter_Type__c</fullName>
+    <externalId>false</externalId>
+    <label>Filter Type</label>
+    <required>true</required>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value><fullName>Text</fullName><default>true</default><label>Text</label></value>
+            <value><fullName>Picklist</fullName><default>false</default><label>Picklist</label></value>
+            <value><fullName>DateRange</fullName><default>false</default><label>Date Range</label></value>
+            <value><fullName>NumberRange</fullName><default>false</default><label>Number Range</label></value>
+            <value><fullName>MultiPicklist</fullName><default>false</default><label>Multi Picklist</label></value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>
