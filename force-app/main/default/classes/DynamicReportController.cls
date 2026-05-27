@@ -88,6 +88,10 @@ public with sharing class DynamicReportController {
     public class ReportPlanDTO {
         @AuraEnabled public List<PlanSourceDTO> sources = new List<PlanSourceDTO>();
         @AuraEnabled public List<PlanJoinDTO> joins    = new List<PlanJoinDTO>();
+        @AuraEnabled public String chartType;
+        @AuraEnabled public String executionMode;
+        @AuraEnabled public Integer rowThresholdServer;
+        @AuraEnabled public Integer rowThresholdReject;
     }
 
     public class PlanSourceDTO {
@@ -279,7 +283,12 @@ public with sharing class DynamicReportController {
         Map<Id, List<Map<String, Object>>> rowsBySource = new Map<Id, List<Map<String, Object>>>();
         for (Id sId : resultsBySource.keySet()) {
             String serialized = JSON.serialize(resultsBySource.get(sId));
-            rowsBySource.put(sId, (List<Map<String, Object>>) JSON.deserializeUntyped(serialized));
+            List<Object> rawList = (List<Object>) JSON.deserializeUntyped(serialized);
+            List<Map<String, Object>> typedRows = new List<Map<String, Object>>();
+            for (Object obj : rawList) {
+                typedRows.add((Map<String, Object>) obj);
+            }
+            rowsBySource.put(sId, typedRows);
         }
 
         // Apply joins left-to-right (single pass; assumes joins are ordered by admin)
@@ -470,6 +479,14 @@ public with sharing class DynamicReportController {
             throw new AuraHandledException('definitionId and planJson are required.');
         }
         ReportPlanDTO plan = (ReportPlanDTO) JSON.deserialize(planJson, ReportPlanDTO.class);
+
+        // Update definition settings
+        Report_Definition__c def = [SELECT Id FROM Report_Definition__c WHERE Id = :definitionId WITH USER_MODE LIMIT 1];
+        def.Chart_Type__c = plan.chartType;
+        def.Execution_Mode__c = plan.executionMode;
+        def.Row_Threshold_Server__c = plan.rowThresholdServer;
+        def.Row_Threshold_Reject__c = plan.rowThresholdReject;
+        update def;
 
         // Delete existing in dependency order
         delete [SELECT Id FROM Report_Join__c   WHERE Report_Definition__c = :definitionId WITH USER_MODE];

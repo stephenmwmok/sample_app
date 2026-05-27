@@ -74,7 +74,7 @@ public with sharing class PromptSOQLGenerator {
             '- Example: For Account object with request "accounts with opportunity amounts over 100" → use WHERE Id IN (SELECT AccountId FROM Opportunity WHERE Amount > 100) (related object filter).\n' +
             '- CRITICAL: Do NOT include ORDER BY or LIMIT inside subqueries - Salesforce does not support them there.\n' +
             '- Select only the most relevant fields from the available fields list.\n' +
-            '- Include LIMIT 2000 at the main query level only.\n' +
+            '- Do NOT add LIMIT clauses - the framework handles pagination and chunking automatically.\n' +
             '- Return ONLY the SOQL query, no markdown, no explanation.';
 
 
@@ -239,7 +239,6 @@ public with sharing class PromptSOQLGenerator {
         if (!conditions.isEmpty()) {
             soql += ' WHERE ' + String.join(conditions, ' AND ');
         }
-        soql += ' LIMIT 2000';
         return soql;
     }
 }

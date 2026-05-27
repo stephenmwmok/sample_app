@@ -17,6 +17,59 @@
                  ══════════════════════════════════════════════════════════ -->
             <template if:true={isStep0}>
 
+                <!-- ── Settings (collapsible) ─────────────────────────── -->
+                <div class="slds-box slds-m-bottom_medium">
+                    <div style="display:flex;align-items:center;cursor:pointer" onclick={handleToggleSettings}>
+                        <lightning-icon icon-name={settingsIcon} size="x-small" class="slds-m-right_x-small"></lightning-icon>
+                        <h3 class="slds-text-heading_small">Report Settings</h3>
+                    </div>
+                    <template if:true={showSettings}>
+                        <div class="slds-grid slds-gutters slds-m-top_small">
+                            <div class="slds-col slds-size_3-of-12">
+                                <lightning-combobox
+                                    label="Chart Type"
+                                    value={chartType}
+                                    options={chartTypeOptions}
+                                    onchange={handleChartTypeChange}>
+                                </lightning-combobox>
+                            </div>
+                            <div class="slds-col slds-size_3-of-12">
+                                <lightning-combobox
+                                    label="Execution Mode"
+                                    value={executionMode}
+                                    options={executionModeOptions}
+                                    onchange={handleExecutionModeChange}>
+                                </lightning-combobox>
+                            </div>
+                            <div class="slds-col slds-size_3-of-12">
+                                <lightning-input
+                                    type="number"
+                                    label="Server Threshold (rows)"
+                                    value={rowThresholdServer}
+                                    onchange={handleRowThresholdServerChange}
+                                    min="0"
+                                    step="1">
+                                </lightning-input>
+                            </div>
+                            <div class="slds-col slds-size_3-of-12">
+                                <lightning-input
+                                    type="number"
+                                    label="Reject Threshold (rows)"
+                                    value={rowThresholdReject}
+                                    onchange={handleRowThresholdRejectChange}
+                                    min="0"
+                                    step="1">
+                                </lightning-input>
+                            </div>
+                        </div>
+                        <div class="slds-text-body_small slds-text-color_weak slds-m-top_x-small">
+                            <p><strong>Execution Mode:</strong> Auto lets the framework decide. Server forces Apex execution. Client forces browser-side chunked fetching.</p>
+                            <p><strong>Server Threshold:</strong> Above this row count, client-side execution is recommended (default: 2000).</p>
+                            <p><strong>Reject Threshold:</strong> Above this row count, report is rejected (default: 50000). Add more filters or reduce data.</p>
+                        </div>
+                    </template>
+                </div>
+
                 <!-- NL prompt row -->
                 <lightning-textarea
                     label="Describe what you want to report on"

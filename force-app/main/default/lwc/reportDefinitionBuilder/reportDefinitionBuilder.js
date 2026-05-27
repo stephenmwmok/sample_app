@@ -20,6 +20,19 @@ const AGGREGATIONS = [
     { label: 'Max', value: 'Max' }
 ];
 
+const CHART_TYPES = [
+    { label: 'Bar', value: 'Bar' },
+    { label: 'Line', value: 'Line' },
+    { label: 'Pie', value: 'Pie' },
+    { label: 'Doughnut', value: 'Doughnut' }
+];
+
+const EXECUTION_MODES = [
+    { label: 'Auto (Recommended)', value: 'Auto' },
+    { label: 'Force Server-Side', value: 'Server' },
+    { label: 'Force Client-Side', value: 'Client' }
+];
+
 export default class ReportDefinitionBuilder extends LightningElement {
     @api recordId;
 
@@ -27,6 +40,13 @@ export default class ReportDefinitionBuilder extends LightningElement {
     @track loading = false;
     @track definition;
     @track probe;
+
+    // Settings
+    @track showSettings = false;
+    @track chartType = 'Bar';
+    @track executionMode = 'Auto';
+    @track rowThresholdServer = 2000;
+    @track rowThresholdReject = 50000;
 
     // Step 1 — Plan
     @track planNl = '';
@@ -47,12 +67,15 @@ export default class ReportDefinitionBuilder extends LightningElement {
 
     get joinTypeOptions() { return JOIN_TYPES; }
     get aggregationOptions() { return AGGREGATIONS; }
+    get chartTypeOptions() { return CHART_TYPES; }
+    get executionModeOptions() { return EXECUTION_MODES; }
     get canGoNext() { return this.currentStep < 2; }
     get canGoBack() { return this.currentStep > 0; }
     get noPlanSources() { return this.planSources.length === 0; }
     get noPlanJoins() { return this.planJoins.length === 0; }
     get probeRationale() { return this.probe ? this.probe.rationale : ''; }
     get probeMode() { return this.probe ? this.probe.recommendedMode : ''; }
+    get settingsIcon() { return this.showSettings ? 'utility:chevrondown' : 'utility:chevronright'; }
 
     /** Source options for join dropdowns — label = source name, value = index string */
     get planSourceOptions() {
@@ -113,6 +136,13 @@ export default class ReportDefinitionBuilder extends LightningElement {
         this.loading = true;
         try {
             this.definition = await getDefinition({ definitionId: this.recordId });
+            
+            // Load settings from definition
+            this.chartType = this.definition.chartType || 'Bar';
+            this.executionMode = this.definition.executionMode || 'Auto';
+            this.rowThresholdServer = this.definition.rowThresholdServer || 2000;
+            this.rowThresholdReject = this.definition.rowThresholdReject || 50000;
+            
             // Pre-populate plan from existing sources/joins
             this.planSources = (this.definition.sources || []).map(s => ({
                 _key:              this._nextKey(),
@@ -154,6 +184,14 @@ export default class ReportDefinitionBuilder extends LightningElement {
     handleStep0Click() { this.currentStep = 0; }
     handleStep1Click() { this.currentStep = 1; }
     handleStep2Click() { this.currentStep = 2; }
+    handleToggleSettings() { this.showSettings = !this.showSettings; }
+    
+    // ── Settings handlers ──────────────────────────────────────────────────
+    
+    handleChartTypeChange(e) { this.chartType = e.target.value; }
+    handleExecutionModeChange(e) { this.executionMode = e.target.value; }
+    handleRowThresholdServerChange(e) { this.rowThresholdServer = parseInt(e.target.value, 10) || 2000; }
+    handleRowThresholdRejectChange(e) { this.rowThresholdReject = parseInt(e.target.value, 10) || 50000; }
 
     // ── Step 1: NL suggestion ──────────────────────────────────────────────
 
@@ -260,7 +298,11 @@ export default class ReportDefinitionBuilder extends LightningElement {
                 joins: this.planJoins.map(j => ({
                     leftSourceIndex: j.leftSourceIndex, rightSourceIndex: j.rightSourceIndex,
                     leftKey: j.leftKey, rightKey: j.rightKey, joinType: j.joinType
-                }))
+                })),
+                chartType: this.chartType,
+                executionMode: this.executionMode,
+                rowThresholdServer: this.rowThresholdServer,
+                rowThresholdReject: this.rowThresholdReject
             });
             await applyReportPlan({ definitionId: this.recordId, planJson });
             await this.loadDefinition();

@@ -37,6 +37,10 @@ export default class DynamicReport extends LightningElement {
     chart;
     chartJsLoaded = false;
 
+    get reportTitle() {
+        return this.definition?.name || 'Dynamic Report';
+    }
+
     // ---------- Lifecycle ----------
 
     connectedCallback() {
@@ -94,6 +98,8 @@ export default class DynamicReport extends LightningElement {
 
     async executeClient() {
         // Fetch each source independently with chunked keyset pagination, then JS-join.
+        if (!this.definition?.sources) return;
+        
         const allSourceRows = {};
         for (const source of this.definition.sources) {
             allSourceRows[source.sourceId] = await this.fetchAllChunks(source.sourceId);
@@ -161,7 +167,7 @@ export default class DynamicReport extends LightningElement {
     }
 
     aggregate(rows) {
-        const chart = this.definition.chart;
+        const chart = this.definition?.chart;
         if (!chart || !chart.dimensionField) {
             return { labels: [], values: [] };
         }
